@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:test": "tsx --env-file=.env src/index.ts"
+    "db:test": "tsx --env-file=.env src/index.ts",
+    "db:seed": "tsx --env-file=.env src/db/seed.ts",
+    "db:seed-example": "tsx --env-file=.env src/db/seed-example-data.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

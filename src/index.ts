@@ -1,5 +1,4 @@
-import { drizzle } from "drizzle-orm/neon-http";
+import { db } from "./db";
 
-const db = drizzle(process.env.DATABASE_URL!);
-console.log(db)
+console.log(db);
 export { db };
