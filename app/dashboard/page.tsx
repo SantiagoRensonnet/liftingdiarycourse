@@ -1,17 +1,7 @@
-"use client";
+import { auth } from "@clerk/nextjs/server";
+import { format, isValid, parse } from "date-fns";
+import { Dumbbell } from "lucide-react";
 
-import { useState } from "react";
-import { format, isSameDay } from "date-fns";
-import { CalendarIcon, Dumbbell } from "lucide-react";
-
-import { cn } from "@/lib/utils";
-import { buttonVariants } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
 import {
   Card,
   CardHeader,
@@ -21,64 +11,29 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { getWorkoutsForUserOnDate } from "@/data/workouts";
 
-type LoggedSet = {
-  setNumber: number;
-  weight: number;
-  reps: number;
-};
+import { DashboardDatePicker } from "./date-picker";
 
-type LoggedExercise = {
-  id: string;
-  name: string;
-  muscleGroup: string;
-  sets: LoggedSet[];
-};
+function resolveDate(dateParam: string | string[] | undefined): Date {
+  if (typeof dateParam === "string") {
+    const parsed = parse(dateParam, "yyyy-MM-dd", new Date());
+    if (isValid(parsed)) return parsed;
+  }
+  return new Date();
+}
 
-type LoggedWorkout = {
-  id: string;
-  name: string;
-  startedAt: string;
-  completedAt: string;
-  exercises: LoggedExercise[];
-};
+export default async function DashboardPage(props: PageProps<"/dashboard">) {
+  const { userId } = await auth();
+  const searchParams = await props.searchParams;
+  const date = resolveDate(searchParams.date);
 
-// Placeholder UI data — will be replaced with real data fetching.
-const placeholderWorkouts: LoggedWorkout[] = [
-  {
-    id: "1",
-    name: "Push Day",
-    startedAt: "8:02 AM",
-    completedAt: "9:15 AM",
-    exercises: [
-      {
-        id: "e1",
-        name: "Bench Press",
-        muscleGroup: "Chest",
-        sets: [
-          { setNumber: 1, weight: 60, reps: 8 },
-          { setNumber: 2, weight: 65, reps: 6 },
-          { setNumber: 3, weight: 65, reps: 6 },
-        ],
-      },
-      {
-        id: "e2",
-        name: "Overhead Press",
-        muscleGroup: "Shoulders",
-        sets: [
-          { setNumber: 1, weight: 35, reps: 10 },
-          { setNumber: 2, weight: 35, reps: 9 },
-        ],
-      },
-    ],
-  },
-];
+  console.log(date);
+  
+  const workouts = userId ? await getWorkoutsForUserOnDate(userId, date) : [];
 
-export default function DashboardPage() {
-  const [date, setDate] = useState<Date | undefined>(new Date());
-
-  const hasWorkouts = date !== undefined && isSameDay(date, new Date());
-  const workouts = hasWorkouts ? placeholderWorkouts : [];
+  console.log(workouts);
+  
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
@@ -89,26 +44,7 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <Popover>
-        <PopoverTrigger
-          className={cn(
-            buttonVariants({ variant: "outline" }),
-            "w-full max-w-xs justify-start gap-2 text-left font-normal",
-            !date && "text-muted-foreground"
-          )}
-        >
-          <CalendarIcon className="size-4" />
-          {date ? format(date, "do MMM yyyy") : "Pick a date"}
-        </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-          <Calendar
-            mode="single"
-            selected={date}
-            onSelect={setDate}
-            autoFocus
-          />
-        </PopoverContent>
-      </Popover>
+      <DashboardDatePicker selectedDate={date} />
 
       <Separator />
 
@@ -119,9 +55,7 @@ export default function DashboardPage() {
               <Dumbbell className="size-8 text-muted-foreground" />
               <p className="text-sm font-medium">No workouts logged</p>
               <p className="text-sm text-muted-foreground">
-                {date
-                  ? `Nothing was logged on ${format(date, "do MMM yyyy")}.`
-                  : "Pick a date to see logged workouts."}
+                {`Nothing was logged on ${format(date, "do MMM yyyy")}.`}
               </p>
             </CardContent>
           </Card>
@@ -129,9 +63,12 @@ export default function DashboardPage() {
           workouts.map((workout) => (
             <Card key={workout.id}>
               <CardHeader>
-                <CardTitle>{workout.name}</CardTitle>
+                <CardTitle>{workout.name ?? "Workout"}</CardTitle>
                 <CardDescription>
-                  {workout.startedAt} – {workout.completedAt}
+                  {format(workout.startedAt, "do MMM yyyy")}
+                  {workout.completedAt
+                    ? ` · ${format(workout.startedAt, "p")} – ${format(workout.completedAt, "p")}`
+                    : ""}
                 </CardDescription>
               </CardHeader>
               <CardContent className="flex flex-col gap-4">
@@ -140,12 +77,16 @@ export default function DashboardPage() {
                     {index > 0 && <Separator />}
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium">{exercise.name}</span>
-                      <Badge variant="secondary">{exercise.muscleGroup}</Badge>
+                      {exercise.muscleGroup && (
+                        <Badge variant="secondary">
+                          {exercise.muscleGroup}
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex flex-col gap-1">
                       {exercise.sets.map((set) => (
                         <div
-                          key={set.setNumber}
+                          key={set.id}
                           className="flex items-center justify-between text-sm text-muted-foreground"
                         >
                           <span>Set {set.setNumber}</span>
