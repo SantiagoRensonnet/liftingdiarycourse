@@ -24,16 +24,12 @@ function resolveDate(dateParam: string | string[] | undefined): Date {
 }
 
 export default async function DashboardPage(props: PageProps<"/dashboard">) {
-  const { userId } = await auth();
+  const { userId } = await auth.protect();
   const searchParams = await props.searchParams;
   const date = resolveDate(searchParams.date);
 
-  console.log(date);
-  
-  const workouts = userId ? await getWorkoutsForUserOnDate(userId, date) : [];
+  const workouts = await getWorkoutsForUserOnDate(userId, date);
 
-  console.log(workouts);
-  
 
   return (
     <div className="flex flex-1 flex-col gap-6 px-6 py-8 sm:px-10">
