@@ -22,7 +22,7 @@ export default async function ProtectedPage() {
 
 - New pages/routes that require a signed-in user must call `auth.protect()` (or `auth()` + an explicit redirect, only if `auth.protect()` genuinely doesn't fit) as the first line of server logic.
 - Never trust a `userId` read from the client (query params, form fields, cookies you parse yourself). Always derive the current user from `auth()`/`auth.protect()`/`currentUser()` on the server.
-- Pair this with the `/data` helper rule in `docs/data-fetching.md`: every `/data` helper scopes queries to the `userId` returned by Clerk, and that `userId` must come from the server-side auth call, not be passed in from a component prop that originated on the client.
+- Pair this with the `src/data` helper rule in `docs/data-fetching.md`: every `src/data` helper scopes queries to the `userId` returned by Clerk, and that `userId` must come from the server-side auth call, not be passed in from a component prop that originated on the client.
 
 ## Rule: use Clerk's built-in components and hooks, don't build custom auth UI
 
@@ -32,7 +32,7 @@ export default async function ProtectedPage() {
 
 ## Rule: server vs. client imports
 
-- Server components, route handlers, and `/data` helpers must import auth utilities from `@clerk/nextjs/server` (`auth`, `auth.protect`, `currentUser`).
+- Server components, route handlers, and `src/data` helpers must import auth utilities from `@clerk/nextjs/server` (`auth`, `auth.protect`, `currentUser`).
 - Client components must import from `@clerk/nextjs` (`useUser`, `useAuth`, `<SignInButton>`, etc.).
 - Never import `@clerk/nextjs/server` into a client component, and never use the secret key (`CLERK_SECRET_KEY`) outside server-only code.
 

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
-import { getWorkoutsForUserOnDate } from "@/data/workouts";
+import { getWorkoutsForUserOnDate } from "@/src/data/workouts";
 
 import { DashboardDatePicker } from "./date-picker";
 
