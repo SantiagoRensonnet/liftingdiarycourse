@@ -1,0 +1,1 @@
+create a new docuemntation file on doc/$1.md to highlight the coding standars for this layer of the app, specifically the coding standards nedd to highlight $2
